@@ -1,0 +1,41 @@
+{
+  "name": "goodreads-review-scraper",
+  "version": "1.0.0",
+  "description": "Goodreads kitap yorumlarını eksiksiz çeken, filtreleyen ve JSON/CSV'ye aktaran Node.js CLI aracı",
+  "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/omerocakk53/goodreads-review-scraper.git"
+  },
+  "keywords": [
+    "goodreads",
+    "scraper",
+    "reviews",
+    "cli",
+    "graphql"
+  ],
+  "main": "bin/goodreads-scraper.js",
+  "bin": {
+    "goodreads-scraper": "bin/goodreads-scraper.js"
+  },
+  "scripts": {
+    "start": "node bin/goodreads-scraper.js",
+    "build:win": "pkg . --targets node22-win-x64 --output dist/goodreads-scraper.exe",
+    "build:mac": "pkg . --targets node22-macos-x64 --output dist/goodreads-scraper-macos",
+    "build:linux": "pkg . --targets node22-linux-x64 --output dist/goodreads-scraper-linux",
+    "build:all": "npm run build:win && npm run build:mac && npm run build:linux"
+  },
+  "pkg": {
+    "scripts": [
+      "bin/**/*.js",
+      "src/**/*.js"
+    ]
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "@yao-pkg/pkg": "^6.27.0"
+  }
+}

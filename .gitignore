@@ -1,0 +1,20 @@
+# Bağımlılıklar
+node_modules/
+
+# Derlenmiş çalıştırılabilirler (npm run build:win / build:mac / build:linux)
+dist/
+
+# Varsayılan çıktılar ve checkpoint dosyaları
+output/
+data/
+*.checkpoint.json
+
+# Site analizi sırasında indirilen ham dosyalar
+.analysis/
+
+# İşletim sistemi / editör
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/
