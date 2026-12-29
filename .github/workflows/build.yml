@@ -23,21 +23,20 @@ jobs:
             target: node22-win-x64
             output: dist/goodreads-scraper.exe
             artifact: goodreads-scraper-win-x64
-          - name: macOS arm64 (Apple Silicon)
+            smoke: dist/goodreads-scraper.exe
+          - name: macOS (Apple Silicon + Intel)
             os: macos-15
-            target: node22-macos-arm64
-            output: dist/goodreads-scraper-macos-arm64
-            artifact: goodreads-scraper-macos-arm64
-          - name: macOS x64 (Intel)
-            os: macos-15
-            target: node22-macos-x64
-            output: dist/goodreads-scraper-macos-x64
-            artifact: goodreads-scraper-macos-x64
+            target: node22-macos-arm64 node22-macos-x64
+            output: dist/goodreads-scraper-macos-arm64 dist/goodreads-scraper-macos-x64
+            artifact: goodreads-scraper-macos
+            smoke: dist/goodreads-scraper-macos-arm64
+            multiple: true
           - name: Linux x64
             os: ubuntu-latest
             target: node22-linux-x64
             output: dist/goodreads-scraper-linux
             artifact: goodreads-scraper-linux-x64
+            smoke: dist/goodreads-scraper-linux
     steps:
       - uses: actions/checkout@v4
 
@@ -49,17 +48,36 @@ jobs:
       - name: Bağımlılıkları kur
         run: npm ci
 
-      - name: Derle (pkg)
+      # pkg birden fazla hedefi tek çağrıda desteklemez; her hedef için ayrı çalıştırılır.
+      - name: Derle (pkg) - tek hedef
+        if: ${{ !matrix.multiple }}
         run: npx pkg . --targets ${{ matrix.target }} --output ${{ matrix.output }}
 
+      - name: Derle (pkg) - macOS arm64
+        if: ${{ matrix.multiple }}
+        run: npx pkg . --targets node22-macos-arm64 --output dist/goodreads-scraper-macos-arm64
+
+      - name: Derle (pkg) - macOS x64
+        if: ${{ matrix.multiple }}
+        run: npx pkg . --targets node22-macos-x64 --output dist/goodreads-scraper-macos-x64
+
       - name: Temiz ortamda duman testi (Node.js ve proje dosyaları olmadan)
-        run: node scripts/smoke-test.js ${{ matrix.output }}
+        run: node scripts/smoke-test.js ${{ matrix.smoke }}
+
+      - name: Temiz ortamda duman testi - macOS x64 (Rosetta varsa)
+        if: ${{ matrix.multiple }}
+        run: |
+          if arch -x86_64 /usr/bin/true 2>/dev/null; then
+            arch -x86_64 node scripts/smoke-test.js dist/goodreads-scraper-macos-x64
+          else
+            echo "Rosetta yok; x64 ikili yalnızca derlendi."
+          fi
 
       - name: Çalıştırılabiliri yükle
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
-          path: ${{ matrix.output }}
+          path: dist/goodreads-scraper-*
           if-no-files-found: error
 
   release:

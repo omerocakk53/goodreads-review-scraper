@@ -300,21 +300,39 @@ UTF-8 BOM + CRLF ile yazılır (Excel'de Türkçe karakterler bozulmaz). Sütunl
 
 ---
 
-## 6. `.exe` olarak derleme
+## 6. Tek dosyalık çalıştırılabilirler (`.exe`, macOS, Linux)
 
-`@yao-pkg/pkg` geliştirme bağımlılığı olarak tanımlıdır; çalışma zamanı bağımlılığı yoktur.
+`@yao-pkg/pkg` geliştirme bağımlılığı olarak tanımlıdır; çalışma zamanı bağımlılığı **yoktur**. Derlenen dosya **kapalı kutu**dur: Node.js çalışma zamanı, tüm kaynak kod ve `fetch` (undici) dâhil gerekli her şey ikilinin içine gömülüdür. Hedef bilgisayarda Node.js, npm, `node_modules` veya proje dosyaları gerekmez; yalnızca ağ erişimi yeterlidir.
+
+- **Windows `.exe`:** Yalnızca Windows'un kendi sistem DLL'lerini (`KERNEL32`, `WS2_32`, `CRYPT32`, `ADVAPI32`, `USER32`, `SHELL32`, `IPHLPAPI`, `dbghelp`, `ole32`, `USERENV`, `WINMM`) kullanır; `VCRUNTIME`/`.NET`/Node.js kurulumu istemez. Windows 10/11 x64'te çalışır.
+- **macOS:** Apple Silicon için `goodreads-scraper-macos-arm64`, Intel için `goodreads-scraper-macos-x64` (geleneksel `/usr/lib` ve sistem framework'leri dışında bağımlılık yoktur).
+- **Linux:** `goodreads-scraper-linux` (glibc tabanlı dağıtımlar, x64).
 
 ```bash
 npm install
-npm run build:win     # dist/goodreads-scraper.exe        (node22-win-x64)
-npm run build:mac     # dist/goodreads-scraper-macos      (node22-macos-x64)
-npm run build:linux   # dist/goodreads-scraper-linux      (node22-linux-x64)
-npm run build:all     # üçü birden
+npm run build:win     # dist/goodreads-scraper.exe              (node22-win-x64)
+npm run build:mac     # dist/goodreads-scraper-macos-arm64 + -x64 (Apple Silicon + Intel)
+npm run build:linux   # dist/goodreads-scraper-linux            (node22-linux-x64)
+npm run build:all     # üç platform
+npm run smoke -- dist/goodreads-scraper.exe   # temiz ortam duman testi (Windows)
+npm run smoke -- dist/goodreads-scraper-macos-arm64
 ```
 
-Windows'ta `.exe`'ye çift tıklandığında argüman olmadığı için interaktif mod açılır: URL/ID, sıralama, puan, dil ve çıktı yolu sorulur. Komut satırından tüm seçenekler aynen kullanılabilir.
+**Temiz makine testi (`npm run smoke`):** İkiliyi boş bir `HOME`, minimal `PATH` ve geçici bir çalışma klasörüyle çalıştırır; Node.js'e veya proje dosyalarına erişim yoktur. `--language nl --max-reviews 2` ile gerçek bir GraphQL isteği atar, çıktı dosyasını doğrular ve sürecin kendiliğinden kapandığını kontrol eder.
 
-> Not: `dist/` klasörü `.gitignore`'da olduğu için depoda derlenmiş dosya bulunmaz; `.exe`'yi yukarıdaki komutla kendiniz üretirsiniz (ilk derlemede `pkg` Node.js taban dosyalarını indirir). macOS/Linux için derlenen çalıştırılabilir dosyanın adında `.exe` yoktur. Windows exe macOS üzerinde çapraz derlenebilir; ilk çalıştırmada SmartScreen uyarısı çıkarsa "Daha fazla bilgi → Yine de çalıştır" seçilebilir.
+**Neden GitHub Actions?** Windows `.exe` Windows'ta, macOS ikilileri macOS'ta, Linux ikilisi Linux'ta derlenip **aynı platformda** duman testinden geçirilir. Her `main` push'unda çalışır ve derlenmiş dosyalar **Actions → çalıştırma → Artifacts** altından indirilebilir:
+
+| Artefakt | Dosya |
+| --- | --- |
+| `goodreads-scraper-win-x64` | `goodreads-scraper.exe` |
+| `goodreads-scraper-macos` | `goodreads-scraper-macos-arm64`, `goodreads-scraper-macos-x64` |
+| `goodreads-scraper-linux-x64` | `goodreads-scraper-linux` |
+
+`v1.0.0` gibi bir etiket (`git tag v1.0.0 && git push --tags`) atıldığında aynı dosyalar otomatik olarak GitHub Release'e eklenir.
+
+**Kilitlenme / hemen kapanma:** İş bitince araç `process.exit` ile açıkça çıkar; `fetch` keep-alive bağlantıları veya `readline` zamanlayıcıları süreci arkada bekletmez. Argümansız (çift tıklama) modda işlem bitince özet ve dosya yolları ekranda kalır, **"Kapatmak için Enter'a basın..."** istemi çıkar; Enter'a basınca pencere kapanır. Hata olsa bile bu istem gösterilir.
+
+> Not: `dist/` klasörü `.gitignore`'da olduğu için derlenmiş dosya depoda bulunmaz; ya Actions artefaktlarını ya da yukarıdaki komutları kullanın. Windows exe macOS üzerinde çapraz derlense de asıl/test edilmiş derleme CI'daki Windows çalıştırmasıdır. İlk çalıştırmada SmartScreen uyarısı çıkarsa "Daha fazla bilgi → Yine de çalıştır" seçilebilir (ikili imzasızdır).
 
 ---
 
@@ -331,6 +349,8 @@ Windows'ta `.exe`'ye çift tıklandığında argüman olmadığı için interakt
 │   ├── normalize.js           # Review düğümü → düz kayıt, HTML → metin
 │   ├── output.js              # JSON/CSV/checkpoint yazımı, meta oluşturma
 │   └── utils.js               # hata sınıfı, logger, tarih/sayı doğrulama
+├── scripts/smoke-test.js      # derlenmiş ikili için temiz ortam duman testi
+├── .github/workflows/build.yml # Windows/macOS/Linux derleme + test + Release
 ├── dist/                      # derlenmiş çalıştırılabilirler (git'e girmez)
 ├── output/                    # varsayılan çıktı klasörü (git'e girmez)
 ├── .gitignore

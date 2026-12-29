@@ -468,10 +468,24 @@ async function interactive() {
       values.output = output;
       explicit.add('output');
     }
-    return runWithParsed(values, explicit, [url]);
-  } finally {
-    rl.close();
+    await runWithParsed(values, explicit, [url]);
+  } catch (err) {
+    if (err instanceof ScraperError) {
+      console.error(`[HATA] ${err.message}`);
+      process.exitCode = 1;
+    } else {
+      console.error(`[HATA] Beklenmeyen hata: ${err && err.stack ? err.stack : err}`);
+      process.exitCode = 1;
+    }
   }
+  // Çift tıklanarak açılan pencerede özet/hataların okunabilmesi için kapanmadan önce bekle.
+  try {
+    console.log('');
+    await ask('Kapatmak için Enter\'a basın...');
+  } catch {
+    /* girdi kapandıysa yok say */
+  }
+  rl.close();
 }
 
 async function main(argv) {
