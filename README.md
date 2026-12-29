@@ -133,12 +133,27 @@ npm start -- 28507895
 node bin/goodreads-scraper.js
 ```
 
-Windows `.exe` (`npm run build:win` ile `dist/goodreads-scraper.exe` olarak derlenir — bkz. [bölüm 6](#6-exe-olarak-derleme)):
+Hazır çalıştırılabilirler (Node.js veya kütüphane gerekmez) → **[Releases · v1.0.0](https://github.com/omerocakk53/goodreads-review-scraper/releases/tag/v1.0.0)**
+
+| Platform | İndirilecek dosya |
+| --- | --- |
+| Windows 10/11 x64 | [`goodreads-scraper.exe`](https://github.com/omerocakk53/goodreads-review-scraper/releases/download/v1.0.0/goodreads-scraper.exe) |
+| macOS Apple Silicon (M1–M4) | [`goodreads-scraper-macos-arm64`](https://github.com/omerocakk53/goodreads-review-scraper/releases/download/v1.0.0/goodreads-scraper-macos-arm64) |
+| macOS Intel | [`goodreads-scraper-macos-x64`](https://github.com/omerocakk53/goodreads-review-scraper/releases/download/v1.0.0/goodreads-scraper-macos-x64) |
+| Linux x64 (glibc) | [`goodreads-scraper-linux`](https://github.com/omerocakk53/goodreads-review-scraper/releases/download/v1.0.0/goodreads-scraper-linux) |
 
 ```bat
+:: Windows
 goodreads-scraper.exe https://www.goodreads.com/book/show/28507895
 goodreads-scraper.exe            :: interaktif mod
 goodreads-scraper.exe --help
+```
+
+```bash
+# macOS / Linux: indirdikten sonra çalıştırma izni verin, ardından çalıştırın
+chmod +x goodreads-scraper-macos-arm64
+./goodreads-scraper-macos-arm64 28507895
+./goodreads-scraper-macos-arm64            # interaktif mod
 ```
 
 Depoyu klonlayıp denemek için:
@@ -333,7 +348,7 @@ SMOKE_ARCH=x86_64 npm run smoke -- dist/goodreads-scraper-macos-x64  # Apple Sil
 
 **Kilitlenme / hemen kapanma:** İş bitince araç `process.exit` ile açıkça çıkar; `fetch` keep-alive bağlantıları veya `readline` zamanlayıcıları süreci arkada bekletmez. Argümansız (çift tıklama) modda işlem bitince özet ve dosya yolları ekranda kalır, **"Kapatmak için Enter'a basın..."** istemi çıkar; Enter'a basınca pencere kapanır. Hata olsa bile bu istem gösterilir.
 
-> Not: `dist/` klasörü `.gitignore`'da olduğu için derlenmiş dosya depoda bulunmaz; ya Actions artefaktlarını ya da yukarıdaki komutları kullanın. Windows exe macOS üzerinde çapraz derlense de asıl/test edilmiş derleme CI'daki Windows çalıştırmasıdır. İlk çalıştırmada SmartScreen uyarısı çıkarsa "Daha fazla bilgi → Yine de çalıştır" seçilebilir (ikili imzasızdır).
+> Not: `dist/` klasörü `.gitignore`'da olduğu için derlenmiş dosya depoda bulunmaz; ya [Releases](https://github.com/omerocakk53/goodreads-review-scraper/releases) sayfasındaki hazır dosyaları, ya Actions artefaktlarını ya da yukarıdaki komutları kullanın. Windows exe macOS üzerinde çapraz derlense de asıl/test edilmiş derleme CI'daki Windows çalıştırmasıdır. İlk çalıştırmada SmartScreen uyarısı çıkarsa "Daha fazla bilgi → Yine de çalıştır" seçilebilir (ikili imzasızdır).
 
 ---
 
