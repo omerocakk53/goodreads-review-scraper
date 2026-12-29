@@ -82,7 +82,8 @@ jobs:
 
   release:
     name: Sürüm yayınla
-    if: startsWith(github.ref, 'refs/tags/v')
+    # macOS runner kuyruğu gecikse bile başarılı platformların dosyaları yayınlanır.
+    if: always() && startsWith(github.ref, 'refs/tags/v')
     needs: build
     runs-on: ubuntu-latest
     steps:
