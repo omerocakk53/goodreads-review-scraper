@@ -38,7 +38,10 @@ const cleanEnv = {
 const args = ['28507895', '--language', 'nl', '--max-reviews', '2', '--format', 'json', '--delay', '0', '-o', outPrefix, '--quiet'];
 console.log(`Temiz ortamda çalıştırılıyor: ${binary}`);
 const started = Date.now();
-const res = spawnSync(binary, args, { cwd: tmp, env: cleanEnv, encoding: 'utf8', timeout: 120000 });
+// SMOKE_ARCH=x86_64: Apple Silicon üzerinde Intel ikilisini Rosetta ile çalıştırmak için.
+const spawnCmd = process.env.SMOKE_ARCH ? 'arch' : binary;
+const spawnArgs = process.env.SMOKE_ARCH ? [`-${process.env.SMOKE_ARCH}`, binary, ...args] : args;
+const res = spawnSync(spawnCmd, spawnArgs, { cwd: tmp, env: cleanEnv, encoding: 'utf8', timeout: 120000 });
 
 if (res.error) {
   console.error('Çalıştırma hatası:', res.error.message);

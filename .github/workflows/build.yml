@@ -68,7 +68,7 @@ jobs:
         if: ${{ matrix.multiple }}
         run: |
           if arch -x86_64 /usr/bin/true 2>/dev/null; then
-            arch -x86_64 node scripts/smoke-test.js dist/goodreads-scraper-macos-x64
+            SMOKE_ARCH=x86_64 node scripts/smoke-test.js dist/goodreads-scraper-macos-x64
           else
             echo "Rosetta yok; x64 ikili yalnızca derlendi."
           fi
@@ -77,7 +77,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
-          path: dist/goodreads-scraper-*
+          path: dist/goodreads-scraper*
           if-no-files-found: error
 
   release:

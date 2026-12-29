@@ -316,6 +316,7 @@ npm run build:linux   # dist/goodreads-scraper-linux            (node22-linux-x6
 npm run build:all     # üç platform
 npm run smoke -- dist/goodreads-scraper.exe   # temiz ortam duman testi (Windows)
 npm run smoke -- dist/goodreads-scraper-macos-arm64
+SMOKE_ARCH=x86_64 npm run smoke -- dist/goodreads-scraper-macos-x64  # Apple Silicon'da Rosetta ile Intel testi
 ```
 
 **Temiz makine testi (`npm run smoke`):** İkiliyi boş bir `HOME`, minimal `PATH` ve geçici bir çalışma klasörüyle çalıştırır; Node.js'e veya proje dosyalarına erişim yoktur. `--language nl --max-reviews 2` ile gerçek bir GraphQL isteği atar, çıktı dosyasını doğrular ve sürecin kendiliğinden kapandığını kontrol eder.
