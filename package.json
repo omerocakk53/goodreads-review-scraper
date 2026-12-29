@@ -22,9 +22,12 @@
   "scripts": {
     "start": "node bin/goodreads-scraper.js",
     "build:win": "pkg . --targets node22-win-x64 --output dist/goodreads-scraper.exe",
-    "build:mac": "pkg . --targets node22-macos-x64 --output dist/goodreads-scraper-macos",
+    "build:mac": "npm run build:mac:arm64 && npm run build:mac:x64",
+    "build:mac:x64": "pkg . --targets node22-macos-x64 --output dist/goodreads-scraper-macos-x64",
+    "build:mac:arm64": "pkg . --targets node22-macos-arm64 --output dist/goodreads-scraper-macos-arm64",
     "build:linux": "pkg . --targets node22-linux-x64 --output dist/goodreads-scraper-linux",
-    "build:all": "npm run build:win && npm run build:mac && npm run build:linux"
+    "build:all": "npm run build:win && npm run build:mac && npm run build:linux",
+    "smoke": "node scripts/smoke-test.js"
   },
   "pkg": {
     "scripts": [

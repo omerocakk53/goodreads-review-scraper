@@ -1,0 +1,87 @@
+name: Derle ve Test Et
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows x64 (.exe)
+            os: windows-latest
+            target: node22-win-x64
+            output: dist/goodreads-scraper.exe
+            artifact: goodreads-scraper-win-x64
+          - name: macOS arm64 (Apple Silicon)
+            os: macos-15
+            target: node22-macos-arm64
+            output: dist/goodreads-scraper-macos-arm64
+            artifact: goodreads-scraper-macos-arm64
+          - name: macOS x64 (Intel)
+            os: macos-15
+            target: node22-macos-x64
+            output: dist/goodreads-scraper-macos-x64
+            artifact: goodreads-scraper-macos-x64
+          - name: Linux x64
+            os: ubuntu-latest
+            target: node22-linux-x64
+            output: dist/goodreads-scraper-linux
+            artifact: goodreads-scraper-linux-x64
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Bağımlılıkları kur
+        run: npm ci
+
+      - name: Derle (pkg)
+        run: npx pkg . --targets ${{ matrix.target }} --output ${{ matrix.output }}
+
+      - name: Temiz ortamda duman testi (Node.js ve proje dosyaları olmadan)
+        run: node scripts/smoke-test.js ${{ matrix.output }}
+
+      - name: Çalıştırılabiliri yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.output }}
+          if-no-files-found: error
+
+  release:
+    name: Sürüm yayınla
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Derlenmiş dosyaları indir
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: GitHub Release oluştur
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          ls -la artifacts
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" artifacts/* --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$TAG" artifacts/* --repo "$GITHUB_REPOSITORY" --title "Goodreads Yorum Çekici $TAG" --generate-notes
+          fi
